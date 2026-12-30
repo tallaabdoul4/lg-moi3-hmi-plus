@@ -12,6 +12,7 @@ HMI+ adds custom Home tiles, navigation options and vehicle preferences to **LG 
 - [Ambient lighting](#ambient-lighting)
 - [Disable start-stop](#disable-start-stop)
 - [Remember driving profile](#remember-driving-profile)
+- [Full Link climate controls](#full-link-climate-controls)
 - [Remember Lane Assist](#remember-lane-assist)
 - [Welcome and goodbye sounds](#welcome-and-goodbye-sounds)
 - [Start screen](#start-screen)
@@ -435,6 +436,12 @@ Open **System settings → HMI+ → Vehicle preferences → Disable start-stop**
 Switch it **Off** to allow automatic start-stop again.
 
 ![Disable start-stop switched off](images/start-stop-off.png)
+
+## Full Link climate controls
+
+Open **System settings → HMI+ → Vehicle preferences → Full Link climate controls**. The compact climate bar beside CarPlay or Android Auto becomes larger and gets separate buttons for both seat heaters and for air recirculation. The option is off by default. Originally by [lonsdaleite](https://github.com/lonsdaleite/lg-moi3-hmi-plus).
+
+The rear camera and the parking screens go first: the bar returns to its factory size as soon as one of them is shown.
 
 ## Remember Lane Assist
 

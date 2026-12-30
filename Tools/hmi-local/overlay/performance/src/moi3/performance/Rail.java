@@ -1,5 +1,7 @@
 package moi3.performance;
 
+import de.vw.mib.app.esam.EsamChangeListener;
+import de.vw.mib.app.esam.EsamService;
 import de.vw.mib.graphics.Insets;
 import de.vw.mib.modelapi.ui.ModelApiDownEventService;
 import de.vw.mib.view.internal.LifeCycleViewHandler;
@@ -83,7 +85,7 @@ final class Rail {
         children.addAll(r.added);
         try{
             parent.setChildren(children.toArray(new WidgetModel[0]));
-            if(ClimatePreference.enabled())r.apply(true);
+            r.prepare();
         }catch(Throwable failure){r.detach();throw failure;}
         if(TRACE)System.err.println("[CLIMATE] compact view ready");
         return r;
@@ -253,36 +255,63 @@ final class Rail {
             return NativeSettingsWidgets.find((WidgetModel)v,"ButtonActiveCallFulllink");
         return null;
     }
-    // Resolve call priority before the first frame. If the desktop is still starting,
-    // keep the row hidden until the normal view update can check it.
-    private void checkCallOnEntry(){
-        blocked=true;
+    // The rear camera and the parking screens go first: the bar keeps its factory size
+    // whenever one of them is shown.
+    private static final String[] PARKING={"EsamMember.Parking.ParkingActive","EsamMember.CarParking2.ParkingOverlay",
+        "EsamMember.CarParking2.ParkingOverlayAPAActive","EsamMember.CarParking2.ParkingOverlayMenu","EsamMember.CarParking2.ParkingOverlayFMVSS"};
+    private static EsamService screens;
+    private static boolean reported;
+    private static boolean listening,calling;
+    private static final EsamChangeListener screenChange=()->{
+        try{Rail r=current;if(busy() && r!=null)r.factory();}
+        catch(Throwable failure){System.err.println("[CLIMATE] screen change: "+failure);}
+    };
+    private static boolean busy(){
+        if(!listening && screens()!=null){screens().registerEsamChangeListener(screenChange);listening=true;}
+        return parking();
+    }
+    private static EsamService screens(){
+        if(screens!=null)return screens;
+        org.osgi.framework.BundleContext ctx=com.lge.mib3oi.dsi.base.ServiceManager.bundleContext;
+        org.osgi.framework.ServiceReference ref=ctx==null?null:ctx.getServiceReference(EsamService.class.getName());
+        return screens=ref==null?null:(EsamService)ctx.getService(ref);
+    }
+    /** Unknown counts as parking, so a missing service can never enlarge the bar over the camera. */
+    private static boolean parking(){
         try{
-            org.osgi.framework.BundleContext ctx=com.lge.mib3oi.dsi.base.ServiceManager.bundleContext;
-            if(ctx==null)return;
-            org.osgi.framework.ServiceReference ref=ctx.getServiceReference("de.vw.mib.desktop.DesktopManager");
-            if(ref==null)return;
-            Object desktop=ctx.getService(ref);
-            if(desktop==null)return;
-            try{
-                java.lang.reflect.Method get=desktop.getClass().getMethod("getCurrentViews");
-                get.setAccessible(true);
-                activeCall=callButton((Object[])get.invoke(desktop));
-                blocked=inCall();
-            }finally{ctx.ungetService(ref);}
-        }catch(ReflectiveOperationException|RuntimeException e){
-            if(TRACE)System.err.println("[CLIMATE] deferred call check: "+e);
+            EsamService service=screens();
+            if(service==null)return true;
+            for(String member:PARKING)if(service.isEsamMemberVisible(member))return true;
+            return false;
+        }catch(RuntimeException|LinkageError failure){
+            if(!reported){reported=true;System.err.println("[CLIMATE] parking state unknown: "+failure);}
+            return true;
         }
+    }
+    private void factory(){
+        if(installed)apply(false);
+    }
+    /** Called before the bar is drawn, so that it never appears in one size and then in the other. */
+    void prepare(){
+        if(!ClimatePreference.enabled())return;
+        if(busy())factory();
+        else if(!installed){blocked=calling;apply(true);}
     }
     static void tick(Object[] views){
         Rail r=current;
         boolean enabled=ClimatePreference.enabled();
+        WidgetModel button=enabled?callButton(views):null;
+        calling=button!=null && button.is_visible() && button.areParentsVisible();
         if(r==null)return;
-        if(r.installed!=enabled)r.apply(enabled);
-        if(!r.installed)return;
+        if(!enabled){if(r.installed)r.apply(false);return;}
+        if(busy()){r.factory();return;}
+        r.activeCall=button;
+        if(!r.installed){
+            r.blocked=r.inCall();
+            r.apply(true);
+        }
         if(r.recirc==null)r.attachLate();
         if(r.recirc==null)return;
-        r.activeCall=callButton(views);
         boolean call=r.inCall();
         if(r.blocked!=call){r.blocked=call;r.sync();}
     }
@@ -294,7 +323,7 @@ final class Rail {
         // together and avoid hiding an already visible button during activation.
         for(WidgetModel w:added)if(!enabled || (w!=recirc && w!=bottomRule))w.set_visible(enabled);
         for(WidgetModel icon:icons)icon.set_alpha(255);
-        if(enabled && recirc!=null){checkCallOnEntry();sync();}
+        if(enabled && recirc!=null)sync();
         space.repaint();
         if(TRACE)System.err.println("[CLIMATE] controls "+enabled);
     }
@@ -304,17 +333,14 @@ final class Rail {
             data.getLocalHmiDatapool().register(observer);
             observing=true;
         }
-        apply(ClimatePreference.enabled());
+        prepare();
     }
-    // The HMI still paints the outgoing compact bar after deactivate().
-    // Stop input and callbacks immediately, but keep its geometry until deinit.
+    // Leave no enlarged bar behind: the next screen can be the rear camera.
     void pause(){
         active=false;pressed=null;activeCall=null;blocked=true;if(current==this)current=null;
         if(observing){data.getLocalHmiDatapool().deregister(observer);observing=false;}
-    }
-    void stop(){
-        pause();
         if(installed)apply(false);
     }
+    void stop(){pause();}
     void detach(){try{stop();}finally{space.setChildren(original);}}
 }

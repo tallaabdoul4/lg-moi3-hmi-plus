@@ -18,7 +18,11 @@ final class RailHandler implements ViewHandler {
         try{rail=Rail.attach(original);}
         catch(Throwable e){System.err.println("[CLIMATE] keep factory bar: "+e);}
     }
-    public void init(boolean reset){original.init(reset);}
+    public void init(boolean reset){prepare();original.init(reset);}
+    private void prepare(){
+        try{if(rail!=null)rail.prepare();}
+        catch(Throwable failure){System.err.println("[CLIMATE] prepare: "+failure);}
+    }
     private void release(boolean destroy){
         if(rail==null)return;
         try{if(destroy)rail.detach();else rail.stop();}
@@ -26,6 +30,7 @@ final class RailHandler implements ViewHandler {
         finally{if(destroy)rail=null;}
     }
     public void activate(){
+        prepare();
         original.activate();
         try{if(rail!=null)rail.start();}
         catch(Throwable failure){
