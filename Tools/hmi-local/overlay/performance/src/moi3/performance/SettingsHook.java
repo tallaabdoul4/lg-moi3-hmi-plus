@@ -18,8 +18,11 @@ public final class SettingsHook {
 
     public static ViewHandler wrap(ViewHandler handler, String viewPackage, String viewName) {
         try {
+            if ("generated.de.vw.mib.appui.seatclimatebar.internal.view".equals(viewPackage)
+                    && viewName!=null && (viewName.equals("Scl") || viewName.startsWith("Scl@") || viewName.equals("Sc2s") || viewName.startsWith("Sc2s@")))
+                return new RailHandler(handler);
             return SettingsViewHandler.wrap(handler, viewPackage, viewName);
-        } catch (Throwable failure) {
+        } catch (Throwable failure) { System.err.println("[RAIL] "+failure);
             return handler;
         }
     }

@@ -63,6 +63,7 @@ public final class PerformanceExtension {
         if(dictionary==null)return;CioIntent[] intents=dictionary.getCioIntents("CreateHostedApp","SEATTile");if(intents==null)return;
         Object desktop=service("de.vw.mib.desktop.DesktopManager");
         Object[] views=desktop==null?new Object[0]:(Object[])call(desktop,"getCurrentViews");
+        try { Rail.tick(views); } catch(Throwable problem){System.err.println("[RAIL] "+problem);}
         PerformancePage.values=LiveTileSource.read(Boolean.getBoolean("moi3.oncar"));
         DialStyles.refreshAmbientColor();
         FactoryTextStyles.beginFrame();TileSettingsPanel.tick();PerformancePage.beginFrame(views);

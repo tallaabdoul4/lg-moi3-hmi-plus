@@ -6,8 +6,10 @@ import moi3.i18n.HmiLanguage;
 final class VehicleSettings {
     static final int STOP_START=600,PROFILE=601,STOP_STATUS=602,PROFILE_STATUS=603,WELCOME=604,GOODBYE=605;
     static final int ALL_PROFILES=606,ALL_PROFILES_STATUS=607,LANE_ASSIST=608,LANE_STATUS=609;
+    /** Outside the upstream ranges: 610-616 belong to sound files and asset transfers. */
+    static final int CLIMATE=690;
     private VehicleSettings(){}
-    static boolean owns(int kind){return kind>=STOP_START&&kind<=LANE_STATUS||LifecycleSoundSettings.owns(kind);}
+    static boolean owns(int kind){return kind>=STOP_START&&kind<=LANE_STATUS||kind==CLIMATE||LifecycleSoundSettings.owns(kind);}
     static boolean information(int kind){return kind==STOP_STATUS||kind==PROFILE_STATUS||kind==ALL_PROFILES_STATUS||kind==LANE_STATUS;}
     static boolean sound(int kind){return kind==WELCOME||kind==GOODBYE||LifecycleSoundSettings.owns(kind);}
     static boolean soundsAvailable(){
@@ -15,10 +17,11 @@ final class VehicleSettings {
         catch(ClassNotFoundException absent){return false;}
     }
     static int[] kinds(){
-        if(soundsAvailable())return new int[]{STOP_START,STOP_STATUS,PROFILE,PROFILE_STATUS,LANE_ASSIST,LANE_STATUS,ALL_PROFILES,ALL_PROFILES_STATUS,WELCOME,LifecycleSoundSettings.WELCOME,GOODBYE,LifecycleSoundSettings.GOODBYE};
-        return new int[]{STOP_START,STOP_STATUS,PROFILE,PROFILE_STATUS,LANE_ASSIST,LANE_STATUS,ALL_PROFILES,ALL_PROFILES_STATUS};
+        if(soundsAvailable())return new int[]{CLIMATE,STOP_START,STOP_STATUS,PROFILE,PROFILE_STATUS,LANE_ASSIST,LANE_STATUS,ALL_PROFILES,ALL_PROFILES_STATUS,WELCOME,LifecycleSoundSettings.WELCOME,GOODBYE,LifecycleSoundSettings.GOODBYE};
+        return new int[]{CLIMATE,STOP_START,STOP_STATUS,PROFILE,PROFILE_STATUS,LANE_ASSIST,LANE_STATUS,ALL_PROFILES,ALL_PROFILES_STATUS};
     }
     static String label(int kind){
+        if(kind==CLIMATE)return TileText.text("vehicle.fullLinkClimate");
         if(LifecycleSoundSettings.owns(kind))return LifecycleSoundSettings.label(kind);
         if(kind==STOP_START)return TileText.text("vehicle.stopStart");
         if(kind==LANE_ASSIST)return TileText.text("vehicle.rememberLaneAssist");
@@ -76,6 +79,7 @@ final class VehicleSettings {
         }
     }
     static boolean available(int kind){
+        if(kind==CLIMATE)return ClimatePreference.available();
         if(information(kind))return false;
         if(kind==ALL_PROFILES)return AllDrivingProfiles.available();
         if(kind==STOP_START){StartStopMemory state=StartStopSettings.state();return state!=null&&state.available();}
@@ -85,6 +89,7 @@ final class VehicleSettings {
         catch(ReflectiveOperationException absent){return false;}
     }
     static boolean checked(int kind){
+        if(kind==CLIMATE)return ClimatePreference.enabled();
         if(kind==ALL_PROFILES)return AllDrivingProfiles.enabled();
         if(kind==STOP_START){StartStopMemory state=StartStopSettings.state();return state!=null&&state.disabled();}
         if(kind==LANE_ASSIST){LaneAssistMemory state=LaneAssistSettings.state();return state!=null&&state.enabled();}
@@ -93,6 +98,7 @@ final class VehicleSettings {
         catch(ReflectiveOperationException absent){return false;}
     }
     static void toggle(int kind){
+        if(kind==CLIMATE){ClimatePreference.toggle();return;}
         if(!available(kind))return;
         if(kind==STOP_START)StartStopSettings.state().toggle(System.nanoTime());
         else if(kind==LANE_ASSIST)LaneAssistSettings.state().toggle();
