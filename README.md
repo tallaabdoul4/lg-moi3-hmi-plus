@@ -10,6 +10,16 @@ HMI+ adds custom instruments, Android Auto and Apple CarPlay maps in the digital
 
 **HMI+ is free and is not for sale.** Download the installer from [GitHub Releases](https://github.com/jilleb/lg-moi3-hmi-plus/releases).
 
+## About this fork
+
+This is a personal fork of [jilleb/lg-moi3-hmi-plus](https://github.com/jilleb/lg-moi3-hmi-plus). Each addition has its own branch. They were made with Claude and tried in one Leon eHybrid with firmware 1989. There is no ready-made installer here.
+
+| Branch | What it adds | State |
+| --- | --- | --- |
+| [`heating_extras`](https://github.com/tallaabdoul4/lg-moi3-hmi-plus/tree/heating_extras) | Builds on [MickLesk's seat heating](https://github.com/MickLesk/lg-moi3-hmi-plus/tree/seat_heating): heated steering wheel, automatic switch-off, gradual reduction from level 3 to 2 and 1 | Settings page checked in the car. The timed steps and switch-off are tested offline only. |
+| [`full-link-climate`](https://github.com/tallaabdoul4/lg-moi3-hmi-plus/tree/full-link-climate) | [lonsdaleite's](https://github.com/lonsdaleite/lg-moi3-hmi-plus) seat heating and recirculation buttons beside CarPlay, with a fix for CarPlay covering the rear camera | Checked in the parked car. |
+| [`dual-guidance`](https://github.com/tallaabdoul4/lg-moi3-hmi-plus/tree/dual-guidance) | Native route and iPhone guidance at the same time, for example Waze with Intelligent Hybrid | Experimental. Tried parked, not while driving. |
+
 ## Support the development of this repository
 
 If you enjoy HMI+ and would like to support its continued development, you can contribute through [GitHub Sponsors](https://github.com/sponsors/jilleb), [PayPal](https://paypal.me/chillout1) or [Buy Me a Coffee](https://www.buymeacoffee.com/jille). Thank you for supporting the project!
